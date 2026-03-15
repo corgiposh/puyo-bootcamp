@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puyo Puyo Bootcamp – Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e1a; --surface: #111827; --surface2: #1a2235;
+      --accent: #00e5ff; --accent2: #7c3aed; --text: #e2e8f0;
+      --muted: #64748b; --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
+      --border: rgba(0,229,255,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; min-height: 100vh;
+      background-image: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.08) 0%, transparent 60%); }
+    header { border-bottom: 1px solid var(--border); padding: 18px 40px; display: flex; align-items: center; gap: 14px; background: rgba(10,14,26,0.9); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+    .logo span { color: var(--accent2); }
+    .badge-admin { background: rgba(0,229,255,0.15); color: var(--accent); padding: 3px 10px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 60px; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .stat-label { color: var(--muted); font-size: 0.76rem; margin-bottom: 4px; line-height: 1.4; }
+    .stat-label small { display: block; font-size: 0.68rem; color: #334155; }
+    .stat-value { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; color: var(--accent); }
+
+    h2 { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); margin-bottom: 2px; letter-spacing: 1px; }
+    h2 small { display: block; font-family: 'Noto Sans JP', sans-serif; font-size: 0.72rem; color: var(--muted); font-weight: 400; letter-spacing: 0; margin-bottom: 16px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+
+    .filter-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    select { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 0.85rem; outline: none; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { background: var(--surface2); padding: 10px 14px; text-align: left; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th small { display: block; font-size: 0.66rem; color: #334155; font-weight: 400; }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge { padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
+    .badge-confirmed { background: rgba(34,197,94,0.15); color: var(--success); }
+    .badge-cancelled { background: rgba(239,68,68,0.1); color: var(--danger); }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 7px; border: none; font-family: 'Noto Sans JP', sans-serif; font-size: 0.84rem; font-weight: 700; cursor: pointer; transition: all 0.2s; line-height: 1.4; }
+    .btn-primary { background: linear-gradient(90deg, var(--accent), #00b4d8); color: #000; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,229,255,0.3); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Puyo Puyo <span>Bootcamp</span></div>
+  <span class="badge-admin">ADMIN</span>
+  <span style="color:var(--muted);font-size:0.78rem;margin-left:auto;">Admin Dashboard / 全体管理画面</span>
+</header>
+
+<main>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Bookings<small>総予約数</small></div>
+      <div class="stat-value" id="statTotal">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Upcoming<small>今後の予約</small></div>
+      <div class="stat-value" id="statUpcoming">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Cancelled<small>キャンセル数</small></div>
+      <div class="stat-value" id="statCancelled">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Coaches<small>コーチ数</small></div>
+      <div class="stat-value" id="statCoaches">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>All Bookings<small>全予約一覧</small></h2>
+    <div class="filter-row">
+      <select id="filterCoach">
+        <option value="">All Coaches / 全コーチ</option>
+      </select>
+      <select id="filterStatus">
+        <option value="">All Status / 全ステータス</option>
+        <option value="confirmed">Confirmed / 確定</option>
+        <option value="cancelled">Cancelled / キャンセル</option>
+      </select>
+      <button class="btn btn-primary" onclick="loadAll()">🔍 Filter / 絞り込み</button>
+      <button class="btn" style="background:var(--surface2);color:var(--muted);" onclick="exportCSV()">📥 Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date & Time<small>日時</small></th>
+            <th>Coach<small>コーチ</small></th>
+            <th>Player<small>受講者</small></th>
+            <th>Discord ID</th>
+            <th>Status<small>状態</small></th>
+            <th>Booked on<small>予約作成日</small></th>
+          </tr>
+        </thead>
+        <tbody id="allBookingsTbody">
+          <tr><td colspan="6" style="color:var(--muted);text-align:center;">Loading... / 読み込み中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+let allBookings=[];
+
+async function init(){
+  const coachSnap=await db.collection('coaches').orderBy('name').get();
+  const sel=document.getElementById('filterCoach');
+  document.getElementById('statCoaches').textContent=coachSnap.size;
+  coachSnap.forEach(doc=>{
+    const opt=document.createElement('option'); opt.value=doc.id; opt.textContent=doc.data().name; sel.appendChild(opt);
+  });
+  await loadAll();
+}
+
+async function loadAll(){
+  const tbody=document.getElementById('allBookingsTbody');
+  tbody.innerHTML='<tr><td colspan="6" style="color:var(--muted);text-align:center;">Loading... / 読み込み中...</td></tr>';
+  const coachFilter=document.getElementById('filterCoach').value;
+  const statusFilter=document.getElementById('filterStatus').value;
+  try{
+    let query=db.collection('bookings').orderBy('datetime','desc');
+    if(coachFilter) query=query.where('coachId','==',coachFilter);
+    if(statusFilter) query=query.where('status','==',statusFilter);
+    const snap=await query.get();
+    allBookings=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const now=new Date();
+    const confirmed=allBookings.filter(b=>b.status==='confirmed');
+    const upcoming=confirmed.filter(b=>b.datetime?.toDate()>=now);
+    const cancelled=allBookings.filter(b=>b.status==='cancelled');
+    document.getElementById('statTotal').textContent=allBookings.length;
+    document.getElementById('statUpcoming').textContent=upcoming.length;
+    document.getElementById('statCancelled').textContent=cancelled.length;
+    if(!allBookings.length){tbody.innerHTML='<tr><td colspan="6" style="color:var(--muted);text-align:center;">No bookings. / 予約がありません</td></tr>';return;}
+    tbody.innerHTML='';
+    allBookings.forEach(b=>{
+      const dt=b.datetime?.toDate(); const created=b.createdAt?.toDate();
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td>${dt?formatFull(dt):'—'}</td>
+        <td>${b.coachName||'—'}</td>
+        <td>${b.nickname||'—'}</td>
+        <td style="font-size:0.8rem;color:var(--muted);">${b.discordId||'—'}</td>
+        <td><span class="badge ${b.status==='confirmed'?'badge-confirmed':'badge-cancelled'}">${b.status==='confirmed'?'Confirmed / 確定':'Cancelled / キャンセル'}</span></td>
+        <td style="font-size:0.78rem;color:var(--muted);">${created?fmtShort(created):'—'}</td>`;
+      tbody.appendChild(tr);
+    });
+  }catch(e){tbody.innerHTML=`<tr><td colspan="6" style="color:var(--danger)">Error: ${e.message}</td></tr>`;}
+}
+
+function exportCSV(){
+  if(!allBookings.length){alert('No data to export. / データがありません');return;}
+  const header=['Date & Time','Coach','Player','Discord ID','Status','Booked on'];
+  const rows=allBookings.map(b=>[
+    b.datetime?.toDate()?formatFull(b.datetime.toDate()):'',
+    b.coachName||'', b.nickname||'', b.discordId||'',
+    b.status==='confirmed'?'Confirmed':'Cancelled',
+    b.createdAt?.toDate()?fmtShort(b.createdAt.toDate()):''
+  ]);
+  const csv=[header,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`ppbootcamp_bookings_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+}
+
+function formatFull(dt){
+  const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} (${d[dt.getDay()]}) ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')} JST`;
+}
+function fmtShort(dt){ return `${dt.getMonth()+1}/${dt.getDate()}`; }
+
+init();
+</script>
+</body>
+</html>
