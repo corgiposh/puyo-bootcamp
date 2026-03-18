@@ -11,6 +11,8 @@
       --accent: #00e5ff; --accent2: #7c3aed; --text: #e2e8f0;
       --muted: #64748b; --danger: #ef4444; --success: #22c55e; --warning: #f59e0b;
       --border: rgba(0,229,255,0.15);
+      --coaching: #00e5ff;
+      --pro: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; min-height: 100vh;
@@ -22,7 +24,6 @@
 
     .layout { display: flex; min-height: calc(100vh - 61px); }
 
-    /* Sidebar */
     .sidebar { width: 220px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 0; }
     .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: var(--muted); cursor: pointer; font-size: 0.88rem; transition: all 0.2s; border-left: 3px solid transparent; line-height: 1.4; }
     .nav-item:hover { color: var(--text); background: var(--surface2); }
@@ -59,14 +60,21 @@
     .btn-sm { padding: 6px 14px; font-size: 0.78rem; }
 
     .slot-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-    .slot-form .form-group { margin-bottom: 0; flex: 1; min-width: 180px; }
+    .slot-form .form-group { margin-bottom: 0; flex: 1; min-width: 160px; }
     .slot-list { margin-top: 16px; }
-    .slot-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--surface2); border-radius: 8px; margin-bottom: 8px; border: 1px solid transparent; }
-    .slot-item.booked { border-color: rgba(245,158,11,0.3); }
+    .slot-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--surface2); border-radius: 8px; margin-bottom: 8px; border-left: 4px solid transparent; }
+    .slot-item.coaching { border-left-color: var(--coaching); }
+    .slot-item.pro { border-left-color: var(--pro); }
+    .slot-item.booked { opacity: 0.6; }
     .slot-date { font-size: 0.88rem; }
     .slot-status { padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin-right: 10px; }
     .status-available { background: rgba(34,197,94,0.15); color: var(--success); }
     .status-booked { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    /* 種別バッジ */
+    .type-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin-right: 8px; }
+    .type-coaching { background: rgba(0,229,255,0.15); color: var(--coaching); }
+    .type-pro { background: rgba(245,158,11,0.15); color: var(--pro); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
@@ -88,9 +96,34 @@
 </head>
 <body>
 
+<!-- ログイン画面 -->
+<div id="loginScreen" style="display:flex;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:24px;">
+  <div style="text-align:center;">
+    <div class="logo" style="font-size:2rem;margin-bottom:8px;">Puyo Puyo <span>Bootcamp</span></div>
+    <div style="color:var(--muted);font-size:0.85rem;">Coach Panel / コーチパネル</div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px;text-align:center;max-width:360px;width:90%;">
+    <div style="font-size:2rem;margin-bottom:16px;">🔐</div>
+    <h2 style="margin-bottom:8px;color:var(--text);">Sign in</h2>
+    <p style="color:var(--muted);font-size:0.82rem;margin-bottom:24px;">Registered coaches only<br>登録済みコーチのみアクセス可</p>
+    <button id="googleSignInBtn" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;background:#fff;border:none;border-radius:8px;cursor:pointer;font-size:0.95rem;font-weight:700;color:#333;transition:all 0.2s;" onmouseover="this.style.background='#f1f1f1'" onmouseout="this.style.background='#fff'">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:20px;">
+      Sign in with Google
+    </button>
+  </div>
+</div>
+
+<!-- アプリ画面 -->
+<div id="appScreen" style="display:none;flex-direction:column;min-height:100vh;">
+
 <header>
   <div class="logo">Puyo Puyo <span>Bootcamp</span></div>
   <span class="badge-coach">COACH PANEL</span>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
+    <img id="userAvatar" src="" style="width:28px;height:28px;border-radius:50%;border:2px solid var(--border);">
+    <span id="userEmail" style="font-size:0.78rem;color:var(--muted);"></span>
+    <button onclick="signOut()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-family:'Noto Sans JP',sans-serif;">Sign out</button>
+  </div>
 </header>
 
 <div class="layout">
@@ -111,12 +144,12 @@
 
   <main>
 
-    <!-- Coach selector -->
+    <!-- Coach display (locked to logged-in coach) -->
     <div class="card" style="margin-bottom:24px;padding:16px;">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <label style="margin:0;white-space:nowrap;">Coach / コーチ:</label>
-        <select id="coachSelect" onchange="onCoachChange()" style="width:auto;flex:1;max-width:280px;"></select>
-        <span style="color:var(--muted);font-size:0.76rem;">※ Add login authentication for production use / 本番運用ではログイン認証を追加してください</span>
+        <span id="coachNameDisplay" style="font-weight:700;color:var(--accent);font-size:1rem;"></span>
+        <span style="color:var(--muted);font-size:0.76rem;margin-left:auto;">Logged in as your account / ログイン中のアカウントで自動設定</span>
       </div>
     </div>
 
@@ -143,7 +176,7 @@
         <div class="form-group">
           <label>Discord Webhook URL<small>予約通知用 Webhook URL</small></label>
           <input type="text" id="pWebhook" placeholder="https://discord.com/api/webhooks/...">
-          <p style="font-size:0.74rem;color:var(--muted);margin-top:5px;">Discord Server → Channel Settings → Integrations → Webhooks / Discordサーバー > チャンネル設定 > 連携サービス > Webhook</p>
+          <p style="font-size:0.74rem;color:var(--muted);margin-top:5px;">Discord Server → Channel Settings → Integrations → Webhooks</p>
         </div>
         <div style="display:flex;align-items:center;">
           <button class="btn btn-primary" onclick="saveProfile()">Save / 保存する</button>
@@ -179,8 +212,22 @@
         <h3>Add Time Slot<small>空き時間を追加</small></h3>
         <div class="slot-form">
           <div class="form-group">
+            <label>Session Type *<small>セッション種別</small></label>
+            <select id="slotType">
+              <option value="coaching">🟦 Coaching</option>
+              <option value="pro">🟨 Pro Challenge</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label>Date & Time *<small>日時</small></label>
             <input type="datetime-local" id="slotDatetime">
+          </div>
+          <div class="form-group">
+            <label>Booking Deadline<small>予約締切（何時間前・0〜48）</small></label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input type="number" id="slotDeadline" value="18" min="0" max="48" step="1" style="width:80px;text-align:center;">
+              <span style="color:var(--muted);font-size:0.82rem;">hours before / 時間前<br><span style="font-size:0.7rem;color:#334155">0 = no deadline / 締切なし</span></span>
+            </div>
           </div>
           <button class="btn btn-primary" onclick="addSlot()">Add / 追加する</button>
         </div>
@@ -189,6 +236,12 @@
 
       <div class="card">
         <h3>Registered Slots<small>登録済み空き時間</small></h3>
+        <!-- 種別フィルター -->
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+          <button class="btn btn-sm" style="background:rgba(0,229,255,0.15);color:var(--coaching);border:1px solid rgba(0,229,255,0.3);" onclick="loadSlots('coaching')">🟦 Coaching</button>
+          <button class="btn btn-sm" style="background:rgba(245,158,11,0.15);color:var(--pro);border:1px solid rgba(245,158,11,0.3);" onclick="loadSlots('pro')">🟨 Pro Challenge</button>
+          <button class="btn btn-sm" style="background:var(--surface2);color:var(--muted);" onclick="loadSlots('all')">All / 全て</button>
+        </div>
         <div class="slot-list" id="slotList"><p style="color:var(--muted)">Loading... / 読み込み中...</p></div>
       </div>
     </div>
@@ -209,15 +262,16 @@
           <table>
             <thead>
               <tr>
-                <th>Date & Time<br><small style="color:#334155;font-weight:400">日時</small></th>
-                <th>Player<br><small style="color:#334155;font-weight:400">受講者</small></th>
+                <th>Type<small style="color:#334155;font-weight:400">種別</small></th>
+                <th>Date & Time<small style="color:#334155;font-weight:400">日時</small></th>
+                <th>Player<small style="color:#334155;font-weight:400">受講者</small></th>
                 <th>Discord ID</th>
-                <th>Status<br><small style="color:#334155;font-weight:400">状態</small></th>
-                <th>Booked on<br><small style="color:#334155;font-weight:400">予約日</small></th>
+                <th>Status<small style="color:#334155;font-weight:400">状態</small></th>
+                <th>Booked on<small style="color:#334155;font-weight:400">予約日</small></th>
               </tr>
             </thead>
             <tbody id="bookingsTbody">
-              <tr><td colspan="5" style="color:var(--muted);text-align:center;">Loading... / 読み込み中...</td></tr>
+              <tr><td colspan="6" style="color:var(--muted);text-align:center;">Loading... / 読み込み中...</td></tr>
             </tbody>
           </table>
         </div>
@@ -227,47 +281,81 @@
   </main>
 </div>
 
+</div><!-- /appScreen -->
+
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 let currentCoachId = null;
+let currentUser = null;
+const auth = firebase.auth();
+
+// ===== ログイン画面 =====
+function showLoginScreen() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('appScreen').style.display = 'none';
+}
+function showAppScreen() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'flex';
+}
+
+function signInWithGoogle() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(e => {
+    alert('Login failed / ログイン失敗: ' + e.message);
+  });
+}
+
+function signOut() {
+  auth.signOut();
+}
+
+// 認証状態監視
+auth.onAuthStateChanged(async user => {
+  if(!user) { showLoginScreen(); return; }
+
+  // coachesコレクションにメールアドレスが登録されているか確認
+  const snap = await db.collection('coaches').where('email','==',user.email).get();
+  if(snap.empty) {
+    alert('Access denied. Your Google account is not registered as a coach.\nアクセス拒否：このGoogleアカウントはコーチとして登録されていません。\n\n(' + user.email + ')');
+    auth.signOut();
+    return;
+  }
+
+  currentUser = user;
+  // 自分のコーチIDを自動設定
+  currentCoachId = snap.docs[0].id;
+  document.getElementById('userEmail').textContent = user.email;
+  document.getElementById('userAvatar').src = user.photoURL || '';
+
+  showAppScreen();
+  // コーチセレクターを自分に固定
+  await loadCoachSelectorLocked();
+  loadSlots('all');
+});
+
+async function loadCoachSelectorLocked() {
+  const doc = await db.collection('coaches').doc(currentCoachId).get();
+  const name = doc.data()?.name || '';
+  document.getElementById('coachNameDisplay').textContent = name;
+  // プロフィール欄も自動入力
+  const d = doc.data();
+  document.getElementById('pName').value = d.name||'';
+  document.getElementById('pGame').value = d.game||'';
+  document.getElementById('pBio').value = d.bio||'';
+  document.getElementById('pWebhook').value = d.discordWebhook||'';
+}
 
 function showSection(name, el) {
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('section-'+name).classList.add('active');
   el.classList.add('active');
-  if(name==='slots'&&currentCoachId) loadSlots();
+  if(name==='slots'&&currentCoachId) loadSlots('all');
   if(name==='bookings'&&currentCoachId) loadBookings('upcoming');
-}
-
-async function loadCoachSelector(){
-  const sel=document.getElementById('coachSelect');
-  try{
-    const snap=await db.collection('coaches').orderBy('name').get();
-    if(snap.empty){sel.innerHTML='<option value="">No coaches registered / コーチが登録されていません</option>';return;}
-    sel.innerHTML='<option value="">Select coach / コーチを選択...</option>';
-    snap.forEach(doc=>{
-      const opt=document.createElement('option'); opt.value=doc.id; opt.textContent=doc.data().name; sel.appendChild(opt);
-    });
-  }catch(e){sel.innerHTML='<option value="">Load error / 読み込みエラー</option>';}
-}
-
-async function onCoachChange(){
-  const sel=document.getElementById('coachSelect');
-  currentCoachId=sel.value||null;
-  if(!currentCoachId)return;
-  try{
-    const doc=await db.collection('coaches').doc(currentCoachId).get();
-    if(doc.exists){
-      const d=doc.data();
-      document.getElementById('pName').value=d.name||'';
-      document.getElementById('pGame').value=d.game||'';
-      document.getElementById('pBio').value=d.bio||'';
-      document.getElementById('pWebhook').value=d.discordWebhook||'';
-    }
-  }catch(e){}
 }
 
 async function saveProfile(){
@@ -292,33 +380,78 @@ async function addNewCoach(){
   }catch(e){alert('Failed / 追加失敗: '+e.message);}
 }
 
+function setDefaultDatetime() {
+  const now = new Date();
+  // 今日の日付＋現在時刻の1時間後をデフォルトに
+  now.setHours(now.getHours() + 1, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0');
+  const val = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
+  document.getElementById('slotDatetime').value = val;
+}
+
 async function addSlot(){
   if(!currentCoachId){alert('Please select a coach. / コーチを選択してください');return;}
   const dtVal=document.getElementById('slotDatetime').value;
   if(!dtVal){alert('Please select a date and time. / 日時を選択してください');return;}
   const dt=new Date(dtVal);
   if(dt<=new Date()){alert('Please select a future date. / 過去の日時は登録できません');return;}
+  const slotType=document.getElementById('slotType').value;
+  const deadlineHours=parseInt(document.getElementById('slotDeadline').value)||18;
+
+  // 重複チェック
+  const startOfMinute = new Date(dt.getTime());
+  startOfMinute.setSeconds(0,0);
+  const endOfMinute = new Date(startOfMinute.getTime() + 60000);
+  const dupCheck = await db.collection('slots')
+    .where('coachId','==',currentCoachId)
+    .where('type','==',slotType)
+    .where('datetime','>=',firebase.firestore.Timestamp.fromDate(startOfMinute))
+    .where('datetime','<',firebase.firestore.Timestamp.fromDate(endOfMinute))
+    .get();
+  if(!dupCheck.empty){
+    alert('⚠️ Duplicate slot detected!\nThis coach already has a '+slotType+' slot at this time.\n\n重複エラー：同じコーチ・種別・日時のスロットが既に存在します。');
+    return;
+  }
+
   const coachDoc=await db.collection('coaches').doc(currentCoachId).get();
   const coachName=coachDoc.data()?.name||'';
   try{
-    await db.collection('slots').add({coachId:currentCoachId,coachName,datetime:firebase.firestore.Timestamp.fromDate(dt),status:'available',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    document.getElementById('slotDatetime').value=''; loadSlots();
+    await db.collection('slots').add({
+      coachId:currentCoachId, coachName,
+      datetime:firebase.firestore.Timestamp.fromDate(dt),
+      status:'available',
+      type: slotType,
+      deadlineHours: deadlineHours,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById('slotDatetime').value='';
+    setDefaultDatetime();
+    loadSlots('all');
   }catch(e){alert('Failed / 追加失敗: '+e.message);}
 }
 
-async function loadSlots(){
+async function loadSlots(filter='all'){
   if(!currentCoachId)return;
   const list=document.getElementById('slotList');
   list.innerHTML='<p style="color:var(--muted)">Loading... / 読み込み中...</p>';
   try{
-    const snap=await db.collection('slots').where('coachId','==',currentCoachId).orderBy('datetime','desc').limit(30).get();
-    if(snap.empty){list.innerHTML='<p style="color:var(--muted)">No slots registered. / 登録された空き時間がありません</p>';return;}
+    let query=db.collection('slots').where('coachId','==',currentCoachId).orderBy('datetime','desc').limit(50);
+    const snap=await query.get();
+    let docs=snap.docs;
+    if(filter!=='all') docs=docs.filter(d=>d.data().type===filter);
+    if(!docs.length){list.innerHTML='<p style="color:var(--muted)">No slots. / 登録された空き時間がありません</p>';return;}
     list.innerHTML='';
-    snap.forEach(doc=>{
+    docs.forEach(doc=>{
       const s=doc.data(); const dt=s.datetime.toDate(); const isBooked=s.status==='booked';
-      const item=document.createElement('div'); item.className='slot-item'+(isBooked?' booked':'');
+      const isPro=s.type==='pro';
+      const item=document.createElement('div');
+      item.className='slot-item '+(isPro?'pro':'coaching')+(isBooked?' booked':'');
       item.innerHTML=`
-        <div class="slot-date">${formatFull(dt)}</div>
+        <div>
+          <span class="type-badge ${isPro?'type-pro':'type-coaching'}">${isPro?'Pro Challenge':'Coaching'}</span>
+          <span class="slot-date">${formatFull(dt)} JST</span>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">⏰ Deadline: ${s.deadlineHours||18}h before / ${s.deadlineHours||18}時間前締切</div>
+        </div>
         <div style="display:flex;align-items:center;">
           <span class="slot-status ${isBooked?'status-booked':'status-available'}">${isBooked?'Booked / 予約済':'Available / 空き'}</span>
           ${!isBooked?`<button class="btn btn-danger btn-sm" onclick="deleteSlot('${doc.id}')">Delete / 削除</button>`:''}
@@ -330,42 +463,56 @@ async function loadSlots(){
 
 async function deleteSlot(slotId){
   if(!confirm('Delete this slot?\nこの空き時間を削除しますか？'))return;
-  try{ await db.collection('slots').doc(slotId).delete(); loadSlots(); }
+  try{ await db.collection('slots').doc(slotId).delete(); loadSlots('all'); }
   catch(e){ alert('Delete failed / 削除失敗: '+e.message); }
 }
 
 async function loadBookings(filter='upcoming'){
   if(!currentCoachId)return;
   const tbody=document.getElementById('bookingsTbody');
-  tbody.innerHTML='<tr><td colspan="5" style="color:var(--muted);text-align:center;">Loading... / 読み込み中...</td></tr>';
+  tbody.innerHTML='<tr><td colspan="6" style="color:var(--muted);text-align:center;">Loading... / 読み込み中...</td></tr>';
   try{
     const snap=await db.collection('bookings').where('coachId','==',currentCoachId).orderBy('datetime','desc').get();
     const now=new Date();
     let rows=snap.docs;
     if(filter==='upcoming') rows=rows.filter(d=>d.data().datetime?.toDate()>=now&&d.data().status==='confirmed');
-    if(!rows.length){tbody.innerHTML='<tr><td colspan="5" style="color:var(--muted);text-align:center;">No bookings. / 予約がありません</td></tr>';return;}
+    if(!rows.length){tbody.innerHTML='<tr><td colspan="6" style="color:var(--muted);text-align:center;">No bookings. / 予約がありません</td></tr>';return;}
     tbody.innerHTML='';
     rows.forEach(doc=>{
       const b=doc.data(); const dt=b.datetime?.toDate(); const created=b.createdAt?.toDate();
+      const isPro=b.type==='pro';
       const tr=document.createElement('tr');
       tr.innerHTML=`
-        <td>${dt?formatFull(dt):'—'}</td>
+        <td><span class="type-badge ${isPro?'type-pro':'type-coaching'}">${isPro?'Pro Challenge':'Coaching'}</span></td>
+        <td>${dt?formatFull(dt)+' JST':'—'}</td>
         <td>${b.nickname||'—'}</td>
         <td style="font-size:0.8rem;color:var(--muted);">${b.discordId||'—'}</td>
         <td><span class="badge ${b.status==='confirmed'?'badge-confirmed':'badge-cancelled'}">${b.status==='confirmed'?'Confirmed / 確定':'Cancelled / キャンセル'}</span></td>
         <td style="font-size:0.78rem;color:var(--muted);">${created?fmtShort(created):'—'}</td>`;
       tbody.appendChild(tr);
     });
-  }catch(e){tbody.innerHTML=`<tr><td colspan="5" style="color:var(--danger)">Error: ${e.message}</td></tr>`;}
+  }catch(e){tbody.innerHTML=`<tr><td colspan="6" style="color:var(--danger)">Error: ${e.message}</td></tr>`;}
 }
 
 function formatFull(dt){
   const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} (${d[dt.getDay()]}) ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')} JST`;
+  return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} (${d[dt.getDay()]}) ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
 }
 function fmtShort(dt){ return `${dt.getMonth()+1}/${dt.getDate()}`; }
 
-loadCoachSelector();
+function setDefaultDatetime() {
+  const now = new Date();
+  now.setHours(now.getHours() + 1, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0');
+  const val = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
+  document.getElementById('slotDatetime').value = val;
+}
+
+// 認証後に呼ばれるのでここでは呼ばない
+setDefaultDatetime();
+
+// ログインボタンのイベント設定（SDK読み込み後）
+document.getElementById('googleSignInBtn').addEventListener('click', signInWithGoogle);
 </script>
 </body>
 </html>

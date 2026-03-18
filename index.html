@@ -11,6 +11,8 @@
       --accent: #00e5ff; --accent2: #7c3aed; --text: #e2e8f0;
       --muted: #64748b; --danger: #ef4444; --success: #22c55e;
       --border: rgba(0,229,255,0.15);
+      --coaching: #00e5ff;
+      --pro: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,6 +31,7 @@
     .logo { font-family: 'Rajdhani', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
     .logo span { color: var(--accent2); }
     .header-sub { margin-left: auto; text-align: right; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+
     main { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
     h1 { font-family: 'Rajdhani', sans-serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 4px;
       background: linear-gradient(90deg, var(--accent), var(--accent2));
@@ -41,36 +44,67 @@
     .steps::before { content: ''; position: absolute; top: 16px; left: 16px; right: 16px; height: 2px; background: var(--surface2); z-index: 0; }
     .step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 1; }
     .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: var(--muted); transition: all 0.3s; }
-    .step.active .step-num { background: var(--accent); border-color: var(--accent); color: #000; box-shadow: 0 0 16px rgba(0,229,255,0.5); }
+    .step.active .step-num { background: var(--active-color, var(--accent)); border-color: var(--active-color, var(--accent)); color: #000; box-shadow: 0 0 16px rgba(0,229,255,0.5); }
     .step.done .step-num { background: var(--success); border-color: var(--success); color: #000; }
     .step-label { font-size: 0.68rem; color: var(--muted); text-align: center; line-height: 1.3; }
     .step-label small { display: block; font-size: 0.6rem; color: #334155; }
-    .step.active .step-label { color: var(--accent); }
+    .step.active .step-label { color: var(--active-color, var(--accent)); }
 
     /* Panel */
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; margin-bottom: 20px; display: none; }
     .panel.active { display: block; animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-    .panel h2 { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--accent); margin-bottom: 2px; letter-spacing: 1px; }
+    .panel h2 { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 2px; letter-spacing: 1px; }
     .panel h2 small { display: block; font-family: 'Noto Sans JP', sans-serif; font-size: 0.72rem; color: var(--muted); font-weight: 400; letter-spacing: 0; margin-bottom: 16px; }
+    .panel.coaching-theme { border-color: rgba(0,229,255,0.3); }
+    .panel.coaching-theme h2 { color: var(--coaching); }
+    .panel.pro-theme { border-color: rgba(245,158,11,0.3); }
+    .panel.pro-theme h2 { color: var(--pro); }
 
-    /* Coach cards */
-    .coach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-    .coach-card { background: var(--surface2); border: 2px solid transparent; border-radius: 10px; padding: 18px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
-    .coach-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,229,255,0.04), transparent); opacity: 0; transition: opacity 0.2s; }
-    .coach-card:hover { border-color: rgba(0,229,255,0.4); transform: translateY(-2px); }
-    .coach-card:hover::before { opacity: 1; }
-    .coach-card.selected { border-color: var(--accent); background: rgba(0,229,255,0.06); }
-    .coach-name { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
-    .coach-game { font-size: 0.78rem; color: var(--accent); margin-bottom: 8px; }
-    .coach-bio { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+    /* Session type cards */
+    .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .type-card {
+      border: 2px solid transparent; border-radius: 14px; padding: 28px 24px;
+      cursor: pointer; transition: all 0.25s; text-align: center; position: relative; overflow: hidden;
+    }
+    .type-card.coaching-card { background: rgba(0,229,255,0.04); }
+    .type-card.coaching-card:hover { border-color: var(--coaching); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,229,255,0.15); }
+    .type-card.coaching-card.selected { border-color: var(--coaching); background: rgba(0,229,255,0.08); }
+    .type-card.pro-card { background: rgba(245,158,11,0.04); }
+    .type-card.pro-card:hover { border-color: var(--pro); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(245,158,11,0.15); }
+    .type-card.pro-card.selected { border-color: var(--pro); background: rgba(245,158,11,0.08); }
+    .type-icon { font-size: 2.4rem; margin-bottom: 12px; }
+    .type-name { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+    .type-card.coaching-card .type-name { color: var(--coaching); }
+    .type-card.pro-card .type-name { color: var(--pro); }
+    .type-name-ja { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
+    .type-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
 
-    /* Slots */
-    .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-    .slot-btn { background: var(--surface2); border: 2px solid transparent; border-radius: 8px; padding: 14px 10px; cursor: pointer; color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 0.85rem; text-align: center; transition: all 0.2s; line-height: 1.5; }
-    .slot-btn:hover { border-color: rgba(0,229,255,0.4); }
-    .slot-btn.selected { border-color: var(--accent); background: rgba(0,229,255,0.08); color: var(--accent); }
-    .no-slots { color: var(--muted); font-size: 0.88rem; }
+    /* Date grid */
+    .date-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .date-btn { background: var(--surface2); border: 2px solid transparent; border-radius: 8px; padding: 14px 10px; cursor: pointer; color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 0.85rem; text-align: center; transition: all 0.2s; line-height: 1.5; }
+    .date-btn:hover { border-color: var(--current-accent, var(--accent)); }
+    .date-btn.selected { border-color: var(--current-accent, var(--accent)); background: var(--current-accent-bg, rgba(0,229,255,0.08)); color: var(--current-accent, var(--accent)); }
+
+    /* Coach availability list */
+    .coach-avail-list { display: flex; flex-direction: column; gap: 10px; }
+    .coach-avail-card {
+      background: var(--surface2); border: 2px solid transparent;
+      border-radius: 10px; padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; transition: all 0.2s;
+    }
+    .coach-avail-card.available { cursor: pointer; }
+    .coach-avail-card.available:hover { border-color: var(--current-accent, var(--accent)); transform: translateY(-1px); }
+    .coach-avail-card.selected { border-color: var(--current-accent, var(--accent)); background: var(--current-accent-bg, rgba(0,229,255,0.06)); }
+    .coach-avail-card.booked { opacity: 0.45; cursor: not-allowed; }
+    .coach-avail-info { flex: 1; }
+    .coach-avail-name { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+    .coach-avail-game { font-size: 0.78rem; color: var(--muted); }
+    .avail-badge { padding: 5px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .avail-badge.open.coaching-badge { background: rgba(0,229,255,0.15); color: var(--coaching); }
+    .avail-badge.open.pro-badge { background: rgba(245,158,11,0.15); color: var(--pro); }
+    .avail-badge.full { background: rgba(239,68,68,0.1); color: var(--danger); }
 
     /* Form */
     .form-group { margin-bottom: 20px; }
@@ -89,20 +123,25 @@
 
     /* Buttons */
     .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 8px; border: none; font-family: 'Noto Sans JP', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.2s; line-height: 1.4; text-align: center; }
-    .btn-primary { background: linear-gradient(90deg, var(--accent), #00b4d8); color: #000; }
+    .btn-primary { background: linear-gradient(90deg, var(--current-accent, var(--accent)), var(--current-accent2, #00b4d8)); color: #000; }
     .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,229,255,0.35); }
     .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
     .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); }
-    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-secondary:hover { border-color: var(--current-accent, var(--accent)); color: var(--current-accent, var(--accent)); }
     .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
     /* Booking cards */
     .booking-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .booking-card.coaching-booking { border-left: 4px solid var(--coaching); }
+    .booking-card.pro-booking { border-left: 4px solid var(--pro); }
     .booking-coach { font-weight: 700; margin-bottom: 4px; }
     .booking-date { font-size: 0.82rem; color: var(--muted); }
     .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
     .badge-confirmed { background: rgba(34,197,94,0.15); color: var(--success); }
     .badge-cancelled { background: rgba(239,68,68,0.1); color: var(--danger); }
+    .type-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; margin-right: 6px; }
+    .type-coaching { background: rgba(0,229,255,0.15); color: var(--coaching); }
+    .type-pro { background: rgba(245,158,11,0.15); color: var(--pro); }
     .btn-cancel { background: transparent; border: 1px solid rgba(239,68,68,0.3); color: var(--danger); padding: 6px 14px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s; }
     .btn-cancel:hover { background: rgba(239,68,68,0.1); }
 
@@ -124,11 +163,13 @@
     .user-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 28px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
     .user-bar-label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; line-height: 1.5; }
     .user-bar-label small { display: block; font-size: 0.68rem; color: #334155; }
+    .no-slots { color: var(--muted); font-size: 0.88rem; }
 
     @media (max-width: 600px) {
       header { padding: 16px 20px; }
       main { padding: 24px 16px 60px; }
       h1 { font-size: 1.6rem; }
+      .type-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -142,8 +183,8 @@
 <main>
   <h1>Book a Session</h1>
   <p class="subtitle">
-    Choose your coach and reserve a time slot.
-    <small>コーチを選んで、空き時間を予約しよう</small>
+    Choose your session type, date, and coach.
+    <small>セッション種別・日程・コーチを選んで予約しよう</small>
   </p>
 
   <div class="user-bar">
@@ -157,41 +198,79 @@
     <button class="tab-btn" onclick="showTab('myBookings')">My Bookings<small>予約確認・変更</small></button>
   </div>
 
+  <!-- === New Booking === -->
   <div id="tab-book">
-    <div class="steps">
-      <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Select Coach<small>コーチ選択</small></div></div>
-      <div class="step" id="step2"><div class="step-num">2</div><div class="step-label">Select Time<small>日時選択</small></div></div>
-      <div class="step" id="step3"><div class="step-num">3</div><div class="step-label">Confirm<small>確認</small></div></div>
-      <div class="step" id="step4"><div class="step-num">4</div><div class="step-label">Done<small>完了</small></div></div>
+    <div class="steps" id="stepsBar">
+      <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Session Type<small>種別選択</small></div></div>
+      <div class="step" id="step2"><div class="step-num">2</div><div class="step-label">Select Date<small>日程選択</small></div></div>
+      <div class="step" id="step3"><div class="step-num">3</div><div class="step-label">Select Coach<small>コーチ選択</small></div></div>
+      <div class="step" id="step4"><div class="step-num">4</div><div class="step-label">Confirm<small>確認</small></div></div>
+      <div class="step" id="step5"><div class="step-num">5</div><div class="step-label">Done<small>完了</small></div></div>
     </div>
 
+    <!-- STEP 1: 種別選択 -->
     <div class="panel active" id="panel1">
-      <h2>Select a Coach <small>コーチを選んでください</small></h2>
-      <div class="coach-grid" id="coachGrid"><div class="no-slots">Loading... / 読み込み中...</div></div>
+      <h2 style="color:var(--text)">Select Session Type <small style="color:var(--muted)">セッション種別を選んでください</small></h2>
+      <div class="type-grid">
+        <div class="type-card coaching-card" onclick="selectType('coaching', this)">
+          <div class="type-icon">🎮</div>
+          <div class="type-name">Coaching</div>
+          <div class="type-name-ja">コーチング</div>
+          <div class="type-desc">Personalized coaching session to improve your Puyo Puyo skills.<br><span style="color:#334155">個人スキルアップのためのコーチングセッション</span></div>
+          <div style="margin-top:12px;display:inline-block;background:rgba(0,229,255,0.15);color:#00e5ff;padding:4px 14px;border-radius:20px;font-size:0.78rem;font-weight:700;">⏱ 60 min / 約60分</div>
+        </div>
+        <div class="type-card pro-card" onclick="selectType('pro', this)">
+          <div class="type-icon">🏆</div>
+          <div class="type-name">Pro Challenge</div>
+          <div class="type-name-ja">プロチャレンジ</div>
+          <div class="type-desc">Challenge a pro player and test your skills at the highest level.<br><span style="color:#334155">プロ選手への挑戦。実力を最高レベルで試そう</span></div>
+          <div style="margin-top:12px;display:inline-block;background:rgba(245,158,11,0.15);color:#f59e0b;padding:4px 14px;border-radius:20px;font-size:0.78rem;font-weight:700;">⏱ 60 min / 約60分</div>
+        </div>
+      </div>
       <div style="margin-top:24px;">
-        <button class="btn btn-primary" id="btnStep1Next" disabled onclick="goStep(2)">Select Time →<br><small style="font-weight:400">日時を選ぶ</small></button>
+        <button class="btn btn-primary" id="btnStep1Next" disabled onclick="goStep(2)">
+          Select Date →<br><small style="font-weight:400">日程を選ぶ</small>
+        </button>
       </div>
     </div>
 
+    <!-- STEP 2: 日程選択 -->
     <div class="panel" id="panel2">
-      <h2>Select a Time Slot <small>空き日時を選んでください</small></h2>
-      <div class="slot-grid" id="slotGrid"><div class="no-slots">Select a coach first / まずコーチを選んでください</div></div>
+      <h2><small></small></h2>
+      <div class="date-grid" id="dateGrid"><div class="no-slots">Loading... / 読み込み中...</div></div>
       <div style="margin-top:24px;" class="btn-row">
         <button class="btn btn-secondary" onclick="goStep(1)">← Back / 戻る</button>
-        <button class="btn btn-primary" id="btnStep2Next" disabled onclick="goStep(3)">Confirm → / 確認へ</button>
+        <button class="btn btn-primary" id="btnStep2Next" disabled onclick="goStep(3)">
+          Select Coach →<br><small style="font-weight:400">コーチを選ぶ</small>
+        </button>
       </div>
     </div>
 
+    <!-- STEP 3: コーチ選択 -->
     <div class="panel" id="panel3">
-      <h2>Confirm Booking <small>予約内容を確認してください</small></h2>
+      <h2><small></small></h2>
+      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:16px;" id="selectedDateLabel"></p>
+      <div class="coach-avail-list" id="coachAvailList"><div class="no-slots">Loading... / 読み込み中...</div></div>
+      <div style="margin-top:24px;" class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(2)">← Back / 戻る</button>
+        <button class="btn btn-primary" id="btnStep3Next" disabled onclick="goStep(4)">Confirm → / 確認へ</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: 確認 -->
+    <div class="panel" id="panel4">
+      <h2><small></small></h2>
       <div class="confirm-box" id="confirmBox"></div>
       <div class="btn-row">
-        <button class="btn btn-secondary" onclick="goStep(2)">← Back / 戻る</button>
-        <button class="btn btn-primary" id="btnConfirm" onclick="submitBooking()">Confirm Booking<br><small style="font-weight:400">予約を確定する</small></button>
+        <button class="btn btn-secondary" onclick="goStep(3)">← Back / 戻る</button>
+        <button class="btn btn-primary" id="btnConfirm" onclick="submitBooking()">
+          Confirm Booking<br><small style="font-weight:400">予約を確定する</small>
+        </button>
       </div>
     </div>
 
-    <div class="panel" id="panel4">
+    <!-- STEP 5: 完了 -->
+    <div class="panel" id="panel5">
       <div class="success-box">
         <div class="success-icon">✅</div>
         <div class="success-title">Booking Confirmed!<small>予約が完了しました</small></div>
@@ -201,15 +280,21 @@
           You can cancel or check your booking from the "My Bookings" tab.<br>
           <span style="color:#334155;font-size:0.82rem">「My Bookings」タブからキャンセル・確認ができます。</span>
         </p>
-        <button class="btn btn-primary" onclick="resetBooking()">Book Another Session<br><small style="font-weight:400">別の予約をする</small></button>
+        <button class="btn btn-primary" onclick="resetBooking()">
+          Book Another Session<br><small style="font-weight:400">別の予約をする</small>
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- === My Bookings === -->
   <div id="tab-myBookings" style="display:none;">
     <div class="panel active">
-      <h2>My Bookings <small>あなたの予約一覧</small></h2>
-      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:16px;">Bookings matching your Discord ID will appear here.<br><span style="font-size:0.76rem;color:#334155">上のDiscord IDと一致する予約が表示されます</span></p>
+      <h2 style="color:var(--accent)">My Bookings <small>あなたの予約一覧</small></h2>
+      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:16px;">
+        Bookings matching your Discord ID will appear here.<br>
+        <span style="font-size:0.76rem;color:#334155">上のDiscord IDと一致する予約が表示されます</span>
+      </p>
       <button class="btn btn-secondary" style="margin-bottom:20px;font-size:0.82rem;" onclick="loadMyBookings()">🔄 Refresh / 更新</button>
       <div id="myBookingsList"></div>
     </div>
@@ -220,7 +305,30 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-let selectedCoachId=null, selectedCoachName=null, selectedSlotId=null, selectedSlotDatetime=null;
+let selectedType = null;       // 'coaching' or 'pro'
+let selectedDateKey = null;
+let selectedSlotId = null;
+let selectedSlotDatetime = null;
+let selectedCoachId = null;
+let selectedCoachName = null;
+let allSlots = [];
+let allCoaches = {};
+
+const TOTAL_STEPS = 5;
+
+// テーマカラーをCSSに反映
+function applyTheme(type) {
+  const root = document.documentElement;
+  if(type === 'pro') {
+    root.style.setProperty('--current-accent', '#f59e0b');
+    root.style.setProperty('--current-accent2', '#d97706');
+    root.style.setProperty('--current-accent-bg', 'rgba(245,158,11,0.08)');
+  } else {
+    root.style.setProperty('--current-accent', '#00e5ff');
+    root.style.setProperty('--current-accent2', '#00b4d8');
+    root.style.setProperty('--current-accent-bg', 'rgba(0,229,255,0.08)');
+  }
+}
 
 function showTab(tab) {
   document.getElementById('tab-book').style.display = tab==='book'?'block':'none';
@@ -230,169 +338,297 @@ function showTab(tab) {
 }
 
 function goStep(n) {
-  if(n===3){
+  if(n===2) loadDates();
+  if(n===3) loadCoachAvailability();
+  if(n===4) {
     const nickname=document.getElementById('nickname').value.trim();
     const discordId=document.getElementById('discordId').value.trim();
     if(!nickname||!discordId){ alert('Please enter your handle name and Discord ID.\nハンドルネームとDiscord IDを入力してください。'); return; }
     renderConfirm(nickname,discordId);
   }
-  for(let i=1;i<=4;i++){
+  for(let i=1;i<=TOTAL_STEPS;i++){
     document.getElementById('panel'+i).classList.toggle('active',i===n);
     const el=document.getElementById('step'+i);
     el.classList.toggle('active',i===n); el.classList.toggle('done',i<n);
   }
+  // パネルのテーマ更新
+  updatePanelThemes(n);
 }
 
-async function loadCoaches(){
-  const grid=document.getElementById('coachGrid');
-  try{
-    const snap=await db.collection('coaches').get();
-    if(snap.empty){grid.innerHTML='<p style="color:var(--muted)">No coaches registered. / コーチが登録されていません</p>';return;}
-    grid.innerHTML='';
-    snap.forEach(doc=>{
-      const c=doc.data();
-      const card=document.createElement('div'); card.className='coach-card';
-      card.innerHTML=`<div class="coach-name">${c.name}</div><div class="coach-game">${c.game||''}</div><div class="coach-bio">${c.bio||''}</div>`;
-      card.onclick=()=>selectCoach(doc.id,c.name,card); grid.appendChild(card);
-    });
-  }catch(e){grid.innerHTML='<p style="color:var(--danger)">Load error / 読み込みエラー</p>';}
+function updatePanelThemes(currentStep) {
+  if(!selectedType) return;
+  const isPro = selectedType==='pro';
+  const themeClass = isPro ? 'pro-theme' : 'coaching-theme';
+  const otherClass = isPro ? 'coaching-theme' : 'pro-theme';
+  const label = isPro ? 'Pro Challenge' : 'Coaching';
+
+  for(let i=2;i<=TOTAL_STEPS;i++){
+    const panel = document.getElementById('panel'+i);
+    panel.classList.remove('coaching-theme','pro-theme');
+    if(i>=2) panel.classList.add(themeClass);
+  }
+
+  // パネルタイトル更新
+  const titles = {
+    2: `Select a Date <small>${label} / 日程を選んでください</small>`,
+    3: `Select a Coach <small>${label} / コーチを選んでください</small>`,
+    4: `Confirm Booking <small>予約内容を確認してください</small>`,
+  };
+  Object.entries(titles).forEach(([step, html]) => {
+    const h2 = document.querySelector(`#panel${step} h2`);
+    if(h2) h2.innerHTML = html;
+  });
 }
 
-function selectCoach(id,name,cardEl){
-  selectedCoachId=id; selectedCoachName=name; selectedSlotId=null; selectedSlotDatetime=null;
-  document.querySelectorAll('.coach-card').forEach(c=>c.classList.remove('selected'));
+// STEP1: 種別選択
+function selectType(type, cardEl) {
+  selectedType = type;
+  selectedDateKey = selectedSlotId = selectedSlotDatetime = selectedCoachId = selectedCoachName = null;
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
   cardEl.classList.add('selected');
-  document.getElementById('btnStep1Next').disabled=false;
-  loadSlots(id);
+  document.getElementById('btnStep1Next').disabled = false;
+  applyTheme(type);
 }
 
-async function loadSlots(coachId){
-  const grid=document.getElementById('slotGrid');
-  grid.innerHTML='<div class="no-slots">Loading... / 読み込み中...</div>';
-  try{
-    const now=new Date();
-    const snap=await db.collection('slots').where('coachId','==',coachId).where('status','==','available').orderBy('datetime').get();
-    const future=snap.docs.filter(d=>d.data().datetime.toDate()>now);
-    if(!future.length){grid.innerHTML='<div class="no-slots">No available slots. / 現在空き時間がありません</div>';return;}
-    grid.innerHTML='';
-    future.forEach(doc=>{
-      const dt=doc.data().datetime.toDate();
-      const btn=document.createElement('button'); btn.className='slot-btn';
-      btn.innerHTML=formatSlot(dt); btn.onclick=()=>selectSlot(doc.id,dt,btn); grid.appendChild(btn);
+// STEP2: 日程一覧
+async function loadDates() {
+  const grid = document.getElementById('dateGrid');
+  grid.innerHTML = '<div class="no-slots">Loading... / 読み込み中...</div>';
+  try {
+    const now = new Date();
+    // コーチ一覧取得
+    const coachSnap = await db.collection('coaches').get();
+    allCoaches = {};
+    coachSnap.forEach(doc => { allCoaches[doc.id] = doc.data(); });
+
+    // 種別でフィルタ
+    const snap = await db.collection('slots')
+      .where('status','==','available')
+      .where('type','==',selectedType)
+      .orderBy('datetime').get();
+
+    allSlots = snap.docs
+      .filter(d => {
+        const slot = d.data();
+        const dt = slot.datetime.toDate();
+        const deadlineHours = slot.deadlineHours || 18;
+        if(deadlineHours === 0) return dt > now; // 締切なし
+        const deadlineTime = new Date(dt.getTime() - deadlineHours * 60 * 60 * 1000);
+        return dt > now && deadlineTime > now;
+      })
+      .map(d => ({ id: d.id, ...d.data(), dt: d.data().datetime.toDate() }));
+
+    if(!allSlots.length) {
+      grid.innerHTML = `<div class="no-slots">No available dates for ${selectedType==='pro'?'Pro Challenge':'Coaching'}. / 現在空き日程がありません</div>`;
+      return;
+    }
+
+    // 日付でグループ化
+    const dateMap = {};
+    allSlots.forEach(s => {
+      const key = formatDateKey(s.dt);
+      if(!dateMap[key]) dateMap[key] = [];
+      dateMap[key].push(s);
     });
-}catch(e){grid.innerHTML='<div class="no-slots" style="color:var(--danger)">Error: '+e.message+'</div>';}
+
+    grid.innerHTML = '';
+    Object.entries(dateMap).forEach(([key, slots]) => {
+      const coachCount = new Set(slots.map(s=>s.coachId)).size;
+      const btn = document.createElement('button');
+      btn.className = 'date-btn';
+      btn.innerHTML = `${key}<br><span style="font-size:0.72rem;color:var(--current-accent)">${coachCount} coach${coachCount>1?'es':''} available</span>`;
+      btn.onclick = () => selectDate(key, btn);
+      grid.appendChild(btn);
+    });
+  } catch(e) {
+    grid.innerHTML = '<div class="no-slots" style="color:var(--danger)">Error: '+e.message+'</div>';
+  }
 }
 
-function selectSlot(id,dt,btnEl){
-  selectedSlotId=id; selectedSlotDatetime=dt;
-  document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('selected'));
-  btnEl.classList.add('selected'); document.getElementById('btnStep2Next').disabled=false;
+function selectDate(key, btnEl) {
+  selectedDateKey = key;
+  selectedSlotId = selectedSlotDatetime = selectedCoachId = selectedCoachName = null;
+  document.querySelectorAll('.date-btn').forEach(b=>b.classList.remove('selected'));
+  btnEl.classList.add('selected');
+  document.getElementById('btnStep2Next').disabled = false;
+  document.getElementById('btnStep3Next').disabled = true;
 }
 
-function renderConfirm(nickname,discordId){
-  document.getElementById('confirmBox').innerHTML=`
+// STEP3: コーチ空き状況
+async function loadCoachAvailability() {
+  const list = document.getElementById('coachAvailList');
+  list.innerHTML = '<div class="no-slots">Loading... / 読み込み中...</div>';
+  document.getElementById('selectedDateLabel').innerHTML =
+    `📅 ${selectedDateKey} &nbsp; <span class="type-badge ${selectedType==='pro'?'type-pro':'type-coaching'}">${selectedType==='pro'?'Pro Challenge':'Coaching'}</span>`;
+
+  const slotsForDate = allSlots.filter(s => formatDateKey(s.dt) === selectedDateKey);
+  const allCoachIds = Object.keys(allCoaches);
+
+  if(!allCoachIds.length) {
+    list.innerHTML = '<div class="no-slots">No coaches registered.</div>'; return;
+  }
+
+  list.innerHTML = '';
+  allCoachIds.forEach(coachId => {
+    const coach = allCoaches[coachId];
+    const slot = slotsForDate.find(s => s.coachId === coachId);
+    const isAvailable = !!slot;
+    const isPro = selectedType === 'pro';
+
+    const card = document.createElement('div');
+    card.className = 'coach-avail-card ' + (isAvailable ? 'available' : 'booked');
+
+    card.innerHTML = `
+      <div class="coach-avail-info">
+        <div class="coach-avail-name">${coach.name}</div>
+        <div class="coach-avail-game">${coach.game||''}</div>
+        ${slot ? `<div style="font-size:0.76rem;color:var(--muted);margin-top:3px;">🕐 ${formatTime(slot.dt)} JST &nbsp; ⏰ ${(slot.deadlineHours||18)===0?'No deadline / 締切なし':'Deadline: '+(slot.deadlineHours||18)+'h before'}</div>` : ''}
+      </div>
+      <span class="avail-badge ${isAvailable?('open '+(isPro?'pro-badge':'coaching-badge')):'full'}">
+        ${isAvailable ? '✅ Available / 空き' : '❌ Booked / 予約済'}
+      </span>`;
+
+    if(isAvailable) {
+      card.onclick = () => selectCoach(coachId, coach.name, slot.id, slot.dt, card);
+    }
+    list.appendChild(card);
+  });
+}
+
+function selectCoach(coachId, coachName, slotId, slotDt, cardEl) {
+  selectedCoachId = coachId; selectedCoachName = coachName;
+  selectedSlotId = slotId; selectedSlotDatetime = slotDt;
+  document.querySelectorAll('.coach-avail-card').forEach(c=>c.classList.remove('selected'));
+  cardEl.classList.add('selected');
+  document.getElementById('btnStep3Next').disabled = false;
+}
+
+// STEP4: 確認
+function renderConfirm(nickname, discordId) {
+  const isPro = selectedType === 'pro';
+  document.getElementById('confirmBox').innerHTML = `
+    <div class="confirm-row">
+      <span class="confirm-label">Session Type<small>種別</small></span>
+      <span class="confirm-value"><span class="type-badge ${isPro?'type-pro':'type-coaching'}">${isPro?'Pro Challenge':'Coaching'}</span></span>
+    </div>
+    <div class="confirm-row"><span class="confirm-label">Date & Time<small>日時</small></span><span class="confirm-value">${formatFull(selectedSlotDatetime)} JST</span></div>
     <div class="confirm-row"><span class="confirm-label">Coach<small>コーチ</small></span><span class="confirm-value">${selectedCoachName}</span></div>
-    <div class="confirm-row"><span class="confirm-label">Date & Time<small>日時</small></span><span class="confirm-value">${formatFull(selectedSlotDatetime)}</span></div>
     <div class="confirm-row"><span class="confirm-label">Handle Name<small>ハンドルネーム</small></span><span class="confirm-value">${nickname}</span></div>
     <div class="confirm-row"><span class="confirm-label">Discord ID</span><span class="confirm-value">${discordId}</span></div>`;
 }
 
-async function submitBooking(){
-  const nickname=document.getElementById('nickname').value.trim();
-  const discordId=document.getElementById('discordId').value.trim();
-  const btn=document.getElementById('btnConfirm');
-  btn.disabled=true; btn.innerHTML='Sending... / 送信中...';
-  try{
+// 予約確定
+async function submitBooking() {
+  const nickname = document.getElementById('nickname').value.trim();
+  const discordId = document.getElementById('discordId').value.trim();
+  const btn = document.getElementById('btnConfirm');
+  btn.disabled = true; btn.innerHTML = 'Sending... / 送信中...';
+  try {
     await db.collection('slots').doc(selectedSlotId).update({status:'booked'});
+    await db.collection('bookings').add({
+      slotId: selectedSlotId, coachId: selectedCoachId, coachName: selectedCoachName,
+      nickname, discordId, type: selectedType,
+      datetime: firebase.firestore.Timestamp.fromDate(selectedSlotDatetime),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      status: 'confirmed'
+    });
+
     // Discord通知
     const coachDoc = await db.collection('coaches').doc(selectedCoachId).get();
     const webhookUrl = coachDoc.data()?.discordWebhook;
-    if (webhookUrl) {
-      const msg = {
-        content: `🎮 New Booking! / 新しい予約が入りました！\n📅 ${formatFull(selectedSlotDatetime)}\n👤 ${nickname}\n🔗 ${discordId}`
-      };      fetch(webhookUrl, {
+    if(webhookUrl) {
+      const typeLabel = selectedType==='pro' ? '🏆 Pro Challenge' : '🎮 Coaching';
+      fetch(webhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(msg)
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          content: `${typeLabel} - New Booking! / 新しい予約が入りました！\n📅 ${formatFull(selectedSlotDatetime)} JST\n👤 ${nickname}\n🔗 ${discordId}\n🏅 Coach: ${selectedCoachName}`
+        })
       });
     }
-    await db.collection('bookings').add({slotId:selectedSlotId,coachId:selectedCoachId,coachName:selectedCoachName,nickname,discordId,datetime:firebase.firestore.Timestamp.fromDate(selectedSlotDatetime),createdAt:firebase.firestore.FieldValue.serverTimestamp(),status:'confirmed'});
-    goStep(4);
-  }catch(e){
+    goStep(5);
+  } catch(e) {
     alert('Booking failed / 予約に失敗しました: '+e.message);
-    btn.disabled=false; btn.innerHTML='Confirm Booking<br><small style="font-weight:400">予約を確定する</small>';
+    btn.disabled = false;
+    btn.innerHTML = 'Confirm Booking<br><small style="font-weight:400">予約を確定する</small>';
   }
 }
 
-function resetBooking(){
-  selectedCoachId=selectedCoachName=selectedSlotId=selectedSlotDatetime=null;
-  document.getElementById('btnStep1Next').disabled=true; document.getElementById('btnStep2Next').disabled=true;
-  loadCoaches(); goStep(1);
+function resetBooking() {
+  selectedType = selectedDateKey = selectedSlotId = selectedSlotDatetime = selectedCoachId = selectedCoachName = null;
+  document.getElementById('btnStep1Next').disabled = true;
+  document.getElementById('btnStep2Next').disabled = true;
+  document.getElementById('btnStep3Next').disabled = true;
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  applyTheme('coaching');
+  goStep(1);
 }
 
-async function loadMyBookings(){
-  const discordId=document.getElementById('discordId').value.trim();
-  const list=document.getElementById('myBookingsList');
-  if(!discordId){list.innerHTML='<p style="color:var(--muted)">Please enter your Discord ID. / Discord IDを入力してください</p>';return;}
-  list.innerHTML='<p style="color:var(--muted)">Loading... / 読み込み中...</p>';
-  try{
-    const snap=await db.collection('bookings').where('discordId','==',discordId).orderBy('datetime','desc').get();
-    if(snap.empty){list.innerHTML='<p style="color:var(--muted)">No bookings found. / 予約が見つかりません</p>';return;}
-    list.innerHTML='';
-    snap.forEach(doc=>{
-      const b=doc.data(); const dt=b.datetime?b.datetime.toDate():null; const isUpcoming=dt&&dt>new Date();
-      const card=document.createElement('div'); card.className='booking-card';
-      card.innerHTML=`
+// My Bookings
+async function loadMyBookings() {
+  const discordId = document.getElementById('discordId').value.trim();
+  const list = document.getElementById('myBookingsList');
+  if(!discordId) { list.innerHTML = '<p style="color:var(--muted)">Please enter your Discord ID. / Discord IDを入力してください</p>'; return; }
+  list.innerHTML = '<p style="color:var(--muted)">Loading... / 読み込み中...</p>';
+  try {
+    const snap = await db.collection('bookings').where('discordId','==',discordId).orderBy('datetime','desc').get();
+    if(snap.empty) { list.innerHTML = '<p style="color:var(--muted)">No bookings found. / 予約が見つかりません</p>'; return; }
+    list.innerHTML = '';
+    snap.forEach(doc => {
+      const b = doc.data(); const dt = b.datetime?b.datetime.toDate():null; const isUpcoming = dt&&dt>new Date();
+      const isPro = b.type === 'pro';
+      const card = document.createElement('div');
+      card.className = 'booking-card ' + (isPro?'pro-booking':'coaching-booking');
+      card.innerHTML = `
         <div>
-          <div class="booking-coach">🎮 ${b.coachName}</div>
-          <div class="booking-date">${dt?formatFull(dt):'—'}</div>
+          <div class="booking-coach">
+            <span class="type-badge ${isPro?'type-pro':'type-coaching'}">${isPro?'Pro Challenge':'Coaching'}</span>
+            ${b.coachName}
+          </div>
+          <div class="booking-date">${dt?formatFull(dt)+' JST':'—'}</div>
           <div style="font-size:0.76rem;color:var(--muted);margin-top:3px;">Booked by / 予約者: ${b.nickname}</div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span class="badge ${b.status==='confirmed'?'badge-confirmed':'badge-cancelled'}">${b.status==='confirmed'?'Confirmed / 確定':'Cancelled / キャンセル'}</span>
-          ${b.status==='confirmed'&&isUpcoming?`<button class="btn-cancel" onclick="cancelBooking('${doc.id}','${b.slotId}')">Cancel / キャンセル</button>`:''}
+          ${b.status==='confirmed'&&isUpcoming?`<button class="btn-cancel" onclick="cancelBooking('${doc.id}','${b.slotId}','${b.coachId}','${b.nickname}','${b.discordId}',new Date(${dt.getTime()}),'${b.type||'coaching'}')">Cancel / キャンセル</button>`:''}
         </div>`;
       list.appendChild(card);
     });
-  }catch(e){list.innerHTML='<p style="color:var(--danger)">Error: '+e.message+'</p>';}
+  } catch(e) { list.innerHTML = '<p style="color:var(--danger)">Error: '+e.message+'</p>'; }
 }
 
-async function cancelBooking(bookingId,slotId){
-  if(!confirm('Cancel this booking?\nこの予約をキャンセルしますか？'))return;
-  try{
+async function cancelBooking(bookingId, slotId, coachId, nickname, discordId, dt, type) {
+  if(!confirm('Cancel this booking?\nこの予約をキャンセルしますか？')) return;
+  try {
     await db.collection('bookings').doc(bookingId).update({status:'cancelled'});
     await db.collection('slots').doc(slotId).update({status:'available'});
-
-    // Discord通知
-    const bookingDoc = await db.collection('bookings').doc(bookingId).get();
-    const b = bookingDoc.data();
-    const coachDoc = await db.collection('coaches').doc(b.coachId).get();
+    const coachDoc = await db.collection('coaches').doc(coachId).get();
     const webhookUrl = coachDoc.data()?.discordWebhook;
-    if(webhookUrl){
-      const dt = b.datetime.toDate();
+    if(webhookUrl) {
+      const typeLabel = type==='pro' ? '🏆 Pro Challenge' : '🎮 Coaching';
       fetch(webhookUrl, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type':'application/json'},
         body: JSON.stringify({
-          content: `❌ Booking Cancelled / 予約がキャンセルされました\n📅 ${formatFull(dt)}\n👤 ${b.nickname}\n🔗 ${b.discordId}`
+          content: `${typeLabel} - Booking Cancelled / 予約がキャンセルされました\n📅 ${formatFull(dt)} JST\n👤 ${nickname}\n🔗 ${discordId}`
         })
       });
     }
-
     loadMyBookings();
-  }catch(e){alert('Cancel failed / キャンセルに失敗しました: '+e.message);}
+  } catch(e) { alert('Cancel failed / キャンセルに失敗しました: '+e.message); }
 }
 
-function formatSlot(dt){
-  const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  return `${dt.getMonth()+1}/${dt.getDate()} (${d[dt.getDay()]})<br>${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')} JST`;
+function formatDateKey(dt) {
+  const d = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} (${d[dt.getDay()]})`;
 }
-function formatFull(dt){
-  const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function formatTime(dt) {
+  return `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+}
+function formatFull(dt) {
+  const d = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} (${d[dt.getDay()]}) ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
 }
-
-loadCoaches();
 </script>
 </body>
 </html>
