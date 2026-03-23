@@ -147,6 +147,8 @@
   <!-- Coach Profile Management -->
   <div class="card">
     <h2>Coach Profiles<small>コーチプロフィール管理</small></h2>
+
+    <!-- 既存コーチ編集 -->
     <div class="filter-row">
       <select id="profileCoachSelect" onchange="loadCoachProfile()">
         <option value="">Select Coach / コーチを選択...</option>
@@ -164,6 +166,10 @@
         </div>
       </div>
       <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Gmail Address (for login)<small style="display:block;font-size:0.68rem;color:#334155;">Gmailアドレス（ログイン用）</small></label>
+        <input type="text" id="editEmail" placeholder="coach@gmail.com" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;outline:none;">
+      </div>
+      <div style="margin-bottom:16px;">
         <label style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Bio<small style="display:block;font-size:0.68rem;color:#334155;">自己紹介</small></label>
         <textarea id="editBio" rows="3" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;outline:none;resize:vertical;"></textarea>
       </div>
@@ -171,10 +177,38 @@
         <label style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Discord Webhook URL</label>
         <input type="text" id="editWebhook" placeholder="https://discord.com/api/webhooks/..." style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;outline:none;">
       </div>
-      <div style="display:flex;align-items:center;gap:12px;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="saveCoachProfile()">Save / 保存する</button>
+        <button class="btn btn-danger" onclick="deleteCoach()" style="font-size:0.82rem;">🗑️ Delete Coach / コーチを削除</button>
         <span id="profileSaveMsg" style="color:var(--success);font-size:0.85rem;display:none;">✅ Saved! / 保存しました</span>
       </div>
+    </div>
+
+    <!-- 新規コーチ登録 -->
+    <div style="margin-top:28px;padding-top:24px;border-top:1px solid var(--border);">
+      <h3 style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:4px;">Add New Coach<small style="display:block;font-size:0.72rem;color:var(--muted);font-weight:400;margin-bottom:16px;">新規コーチ登録</small></h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div>
+          <label style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Coach Name *<small style="display:block;font-size:0.68rem;color:#334155;">コーチ名</small></label>
+          <input type="text" id="newCoachName" placeholder="e.g. Coach Yamada" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Gmail Address *<small style="display:block;font-size:0.68rem;color:#334155;">Gmailアドレス（ログイン用・必須）</small></label>
+          <input type="text" id="newCoachEmail" placeholder="coach@gmail.com" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div>
+          <label style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Game<small style="display:block;font-size:0.68rem;color:#334155;">担当ゲーム</small></label>
+          <input type="text" id="newCoachGame" placeholder="e.g. Puyo Puyo eSports" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:6px;">Discord Webhook URL</label>
+          <input type="text" id="newCoachWebhook" placeholder="https://discord.com/api/webhooks/..." style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.9rem;outline:none;">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addNewCoachAdmin()">Add Coach / コーチを追加</button>
+      <span id="newCoachMsg" style="color:var(--success);font-size:0.85rem;margin-left:12px;display:none;">✅ Added! / 追加しました</span>
     </div>
   </div>
 
@@ -263,7 +297,7 @@
 <script src="firebase-config.js"></script>
 <script>
 // ★管理者メールアドレス★
-const ADMIN_EMAILS = ['puyo24prg@gmail.com', 'hisyachu@gmail.com', 'yamatakepro@gmail.com'];
+const ADMIN_EMAIL = 'puyo24prg@gmail.com';
 
 const auth = firebase.auth();
 let allBookings = [];
@@ -275,7 +309,7 @@ auth.onAuthStateChanged(user => {
     document.getElementById('appScreen').style.display = 'none';
     return;
   }
-  if(!ADMIN_EMAILS.includes(user.email)) {
+  if(user.email !== ADMIN_EMAIL) {
     alert('Access denied. Admin only.\nアクセス拒否：管理者のみアクセスできます。\n\n(' + user.email + ')');
     auth.signOut();
     return;
@@ -466,6 +500,7 @@ async function loadCoachProfile() {
       const d = doc.data();
       document.getElementById('editName').value = d.name||'';
       document.getElementById('editGame').value = d.game||'';
+      document.getElementById('editEmail').value = d.email||'';
       document.getElementById('editBio').value = d.bio||'';
       document.getElementById('editWebhook').value = d.discordWebhook||'';
       form.style.display = 'block';
@@ -481,6 +516,7 @@ async function saveCoachProfile() {
   try {
     await db.collection('coaches').doc(coachId).update({
       name,
+      email: document.getElementById('editEmail').value.trim(),
       game: document.getElementById('editGame').value.trim(),
       bio: document.getElementById('editBio').value.trim(),
       discordWebhook: document.getElementById('editWebhook').value.trim(),
@@ -489,10 +525,53 @@ async function saveCoachProfile() {
     const msg = document.getElementById('profileSaveMsg');
     msg.style.display = 'inline';
     setTimeout(() => { msg.style.display = 'none'; }, 3000);
-    // セレクターのコーチ名も更新
     const opt = document.querySelector(`#profileCoachSelect option[value="${coachId}"]`);
     if(opt) opt.textContent = name;
+    // 他のセレクターも更新
+    ['filterCoach','slotFilterCoach'].forEach(id => {
+      const o = document.querySelector(`#${id} option[value="${coachId}"]`);
+      if(o) o.textContent = name;
+    });
   } catch(e) { alert('Save failed / 保存失敗: ' + e.message); }
+}
+
+async function deleteCoach() {
+  const coachId = document.getElementById('profileCoachSelect').value;
+  if(!coachId) return;
+  const name = document.getElementById('editName').value;
+  if(!confirm(`Delete coach "${name}"?\nThis will not delete their slots or bookings.\n\nコーチ「${name}」を削除しますか？\nスロットと予約データは削除されません。`)) return;
+  try {
+    await db.collection('coaches').doc(coachId).delete();
+    alert('Deleted / 削除しました');
+    location.reload();
+  } catch(e) { alert('Delete failed / 削除失敗: ' + e.message); }
+}
+
+async function addNewCoachAdmin() {
+  const name = document.getElementById('newCoachName').value.trim();
+  const email = document.getElementById('newCoachEmail').value.trim();
+  if(!name) { alert('Please enter a coach name. / コーチ名を入力してください'); return; }
+  if(!email) { alert('Please enter a Gmail address. / Gmailアドレスを入力してください'); return; }
+  if(!email.includes('@')) { alert('Please enter a valid email address. / 正しいメールアドレスを入力してください'); return; }
+  try {
+    await db.collection('coaches').add({
+      name,
+      email,
+      game: document.getElementById('newCoachGame').value.trim(),
+      bio: '',
+      discordWebhook: document.getElementById('newCoachWebhook').value.trim(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById('newCoachName').value='';
+    document.getElementById('newCoachEmail').value='';
+    document.getElementById('newCoachGame').value='';
+    document.getElementById('newCoachWebhook').value='';
+    const msg = document.getElementById('newCoachMsg');
+    msg.style.display = 'inline';
+    setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    // セレクター再読み込み
+    location.reload();
+  } catch(e) { alert('Failed / 追加失敗: ' + e.message); }
 }
 
 // ===== スロット管理 =====
