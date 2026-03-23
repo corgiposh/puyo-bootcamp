@@ -89,9 +89,35 @@
 
     @media (max-width: 700px) {
       .sidebar { display: none; }
-      main { padding: 20px 16px; }
+      main { padding: 16px 12px; }
       .form-row { grid-template-columns: 1fr; }
+      .mobile-nav { display: flex !important; }
     }
+    .mobile-nav {
+      display: none;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .mobile-nav-btn {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--muted);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .mobile-nav-btn small { display: block; font-size: 0.66rem; color: #334155; }
+    .mobile-nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+    .mobile-nav-btn.active small { color: #003340; }
   </style>
 </head>
 <body>
@@ -125,6 +151,13 @@
     <button onclick="signOut()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:0.78rem;font-family:'Noto Sans JP',sans-serif;">Sign out</button>
   </div>
 </header>
+
+<!-- モバイル用タブナビ -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-btn active" onclick="showSectionMobile('profile', this)">Profile<small>プロフィール</small></button>
+  <button class="mobile-nav-btn" onclick="showSectionMobile('slots', this)">Availability<small>空き時間管理</small></button>
+  <button class="mobile-nav-btn" onclick="showSectionMobile('bookings', this)">Bookings<small>予約一覧</small></button>
+</div>
 
 <div class="layout">
   <nav class="sidebar">
@@ -358,6 +391,15 @@ function showSection(name, el) {
   if(name==='bookings'&&currentCoachId) loadBookings('upcoming');
 }
 
+function showSectionMobile(name, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-btn').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='slots'&&currentCoachId) loadSlots('all');
+  if(name==='bookings'&&currentCoachId) loadBookings('upcoming');
+}
+
 async function saveProfile(){
   if(!currentCoachId){alert('Please select a coach. / コーチを選択してください');return;}
   const name=document.getElementById('pName').value.trim();
@@ -365,7 +407,7 @@ async function saveProfile(){
   try{
     await db.collection('coaches').doc(currentCoachId).update({name,game:document.getElementById('pGame').value.trim(),bio:document.getElementById('pBio').value.trim(),discordWebhook:document.getElementById('pWebhook').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
     const msg=document.getElementById('saveMsg'); msg.style.display='inline'; setTimeout(()=>{msg.style.display='none';},3000);
-    loadCoachSelector();
+    document.getElementById('coachNameDisplay').textContent=name;
   }catch(e){alert('Save failed / 保存失敗: '+e.message);}
 }
 
@@ -376,7 +418,6 @@ async function addNewCoach(){
     await db.collection('coaches').add({name,game:document.getElementById('newGame').value.trim(),bio:'',discordWebhook:document.getElementById('newWebhook').value.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     document.getElementById('newName').value=''; document.getElementById('newGame').value=''; document.getElementById('newWebhook').value='';
     alert('Coach added! / コーチを追加しました');
-    loadCoachSelector();
   }catch(e){alert('Failed / 追加失敗: '+e.message);}
 }
 
