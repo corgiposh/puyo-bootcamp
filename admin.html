@@ -297,8 +297,7 @@
 <script src="firebase-config.js"></script>
 <script>
 // ★管理者メールアドレス★
-const ADMIN_EMAIL = 'puyo24prg@gmail.com';
-
+const ADMIN_EMAILS = ['puyo24prg@gmail.com', 'hisyacyu@gmail.com', 'yamatakepro@gmail.com'];
 const auth = firebase.auth();
 let allBookings = [];
 let chartMonthly, chartCoach, chartType;
@@ -309,7 +308,7 @@ auth.onAuthStateChanged(user => {
     document.getElementById('appScreen').style.display = 'none';
     return;
   }
-  if(user.email !== ADMIN_EMAIL) {
+ if(!ADMIN_EMAILS.includes(user.email)) {
     alert('Access denied. Admin only.\nアクセス拒否：管理者のみアクセスできます。\n\n(' + user.email + ')');
     auth.signOut();
     return;

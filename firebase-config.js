@@ -4,13 +4,12 @@
 // Firebase Console > プロジェクト設定 > マイアプリ > SDK設定
 // ============================================================
 const firebaseConfig = {
-    apiKey: "AIzaSyCxn42uN1C3SyXClBr4FfEU_Fgp8L61PpM",
-    authDomain: "puyopuyobootcamp-caoching.firebaseapp.com",
-    projectId: "puyopuyobootcamp-caoching",
-    storageBucket: "puyopuyobootcamp-caoching.firebasestorage.app",
-    messagingSenderId: "186367378692",
-    appId: "1:186367378692:web:b235eafe6fd6c2819afc51",
-
+  apiKey: "AIzaSyD7Sknt0AaB-MdTCspig6qmlPD2930vOwE",
+  authDomain: "puyo-bootcamp.firebaseapp.com",
+  projectId: "puyo-bootcamp",
+  storageBucket: "puyo-bootcamp.firebasestorage.app",
+  messagingSenderId: "943219722693",
+  appId: "1:943219722693:web:fe5aa4d8bb3414248623ac"
 };
 
 // Firebase初期化
